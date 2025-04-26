@@ -3,8 +3,22 @@ using System.IO;
 using System.Threading;
 using System.Diagnostics;
 using System.Windows.Forms;
+using System.Collections.Generic;
 using Settings = yt_dlg.Properties.Settings;
 
+public struct VideoPlayer
+{
+	public string EXE, ARGS;
+	public int foundDir;
+	public string[] CIDs; // common install directories
+	public VideoPlayer(string EXE, string ARGS)
+	{
+		this.EXE = EXE;
+		this.ARGS = ARGS;
+		CIDs = new string[0];
+		foundDir = -1;
+	}
+}
 public static class Program
 {
 	public static Thread[] RunAllAtOnce(ThreadStart[] routines)
@@ -26,8 +40,40 @@ public static class Program
 	{
 		JoinAll(RunAllAtOnce(routines));
 	}
+	public static Dictionary<string, VideoPlayer> CommonVideoPlayers = new Dictionary<string, VideoPlayer>()
+	{
+		{ "MPC-HC", new VideoPlayer("mpc-hc64.exe", "\"<VID>\" /dub \"<AUD>\"") {
+			CIDs = new string[] {
+				"C:\\Program Files (x86)\\MPC-HC",
+				"C:\\Program Files\\MPC-HC",
+			}
+		} },
+		{ "mpv", new VideoPlayer("mpv.exe", "--audio-file=\"<AUD>\" -- \"<VID>\"") {
+			CIDs = new string[] {
+				"C:\\Program Files (x86)\\mpv",
+				"C:\\Program Files\\mpv",
+			}
+		} },
+		{ "VLC", new VideoPlayer("vlc.exe", "--input-slave=\"<AUD>\" -- \"<VID>\"") {
+			CIDs = new string[] {
+				"C:\\Program Files (x86)\\VLC",
+				"C:\\Program Files\\VLC",
+			}
+		} },
+		{ "ffmpeg", new VideoPlayer("ffplay.exe", "-i \"<VID>\" -i \"<AUD>\"") {
+			CIDs = new string[] {
+				"C:\\Program Files (x86)\\ffmpeg",
+			}
+		} },
+	};
+	static void ShowLoading(Form f)
+	{
+		f.ShowDialog();
+		f.Refresh();
+		f.Update();
+	}
 	public static bool HideLoading = false;
-	public static string YTDL = null, YTDLVersion = "", YTDLName = null;
+	public static string YTDL = null, YTDLVersion = "", YTDLName = null, YTDLHelp = "";
 	[STAThread]
 	public static int Main(string[] args)
 	{
@@ -41,16 +87,11 @@ public static class Program
 			return 1;
 		}
 		LoadNotif l = new LoadNotif();
-		new Thread(() => {
-			l.ShowDialog();
-			l.Refresh();
-			l.Update();
-		}).Start();
+		new Thread(() => ShowLoading(l)).Start();
 		bool doSave = false;
 		var Config = Settings.Default;
 		YTDL = EXETools.where(Config.YTDLPath);
-		OpenFileDialog OFD = new OpenFileDialog()
-		{
+		OpenFileDialog OFD = new OpenFileDialog() {
 			AddExtension = true,
 			DefaultExt = ".exe",
 			CheckFileExists = true,
@@ -70,14 +111,10 @@ public static class Program
 				throw new Exception("Cancelled operation.");
 			OFD.ShowDialog();
 			doSave = true; // if successful
-			new Thread(() => {
-				l.ShowDialog();
-				l.Refresh();
-				l.Update();
-			}).Start();
+			new Thread(() => ShowLoading(l)).Start();
 			YTDL = OFD.FileName;
 		}
-		RunAll(new ThreadStart[] {
+		RunAll(new ThreadStart[] { // im really impatient
 			() => YTDLVersion = EXETools.subst(YTDL, "--version"),
 			() => {
 				Process p = EXETools.cmd(YTDL, "");
@@ -99,7 +136,7 @@ public static class Program
 			() => {
 				Process test = EXETools.cmd(YTDL, "--help");
 				test.Start();
-				test.StandardOutput.ReadToEnd();
+				YTDLHelp = test.StandardOutput.ReadToEnd();
 				test.WaitForExit();
 				// this all feels redundant but i somehow imagine people finding ways to break these checks
 				if (test.ExitCode != 0)

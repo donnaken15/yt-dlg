@@ -54,5 +54,23 @@
             return "";
         }
         return value.Substring(adjustedPosA);
-    }
+	}
+
+	public static string FirstPart(this string value, int length)
+	{
+		if (length <= 0)
+			return "";
+		else
+			return value.Substring(0, System.Math.Min(value.Length, length)) + "...";
+	}
+
+	public static string LastPart(this string value, int length)
+	{
+		if (value.Length - length < 0)
+			return "";
+		else if (value.Length < length)
+			return value;
+		else
+			return "..." + value.Substring(value.Length - length);
+	}
 }
