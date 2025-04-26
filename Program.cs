@@ -1,0 +1,121 @@
+﻿using System;
+using System.IO;
+using System.Threading;
+using System.Diagnostics;
+using System.Windows.Forms;
+using Settings = yt_dlg.Properties.Settings;
+
+public static class Program
+{
+	public static Thread[] RunAllAtOnce(ThreadStart[] routines)
+	{
+		Thread[] threads = new Thread[routines.Length];
+		for (var i = 0; i < threads.Length; i++)
+		{
+			threads[i] = new Thread(routines[i]);
+			threads[i].Start();
+		}
+		return threads;
+	}
+	public static void JoinAll(Thread[] threads)
+	{
+		for (var i = 0; i < threads.Length; i++)
+			threads[i].Join();
+	}
+	public static void RunAll(ThreadStart[] routines)
+	{
+		JoinAll(RunAllAtOnce(routines));
+	}
+	public static bool HideLoading = false;
+	public static string YTDL = null, YTDLVersion = "", YTDLName = null;
+	[STAThread]
+	public static int Main(string[] args)
+	{
+		Application.EnableVisualStyles();
+		Application.SetCompatibleTextRenderingDefault(false);
+		if (args.Length == 0)
+		{
+			MessageBox.Show("No URL specified", "Error",
+				MessageBoxButtons.OK, MessageBoxIcon.Error,
+				MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
+			return 1;
+		}
+		LoadNotif l = new LoadNotif();
+		new Thread(() => {
+			l.ShowDialog();
+			l.Refresh();
+			l.Update();
+		}).Start();
+		bool doSave = false;
+		var Config = Settings.Default;
+		YTDL = EXETools.where(Config.YTDLPath);
+		OpenFileDialog OFD = new OpenFileDialog()
+		{
+			AddExtension = true,
+			DefaultExt = ".exe",
+			CheckFileExists = true,
+			CheckPathExists = true,
+			Filter = "All supported types|*.exe;*.bat;*.cmd;*.py|Executable|*.exe|Any type|*.*",
+			FilterIndex = 0,
+			RestoreDirectory = true,
+			SupportMultiDottedExtensions = true,
+			Title = "Select youtube-dl/yt-dl* executable"
+		};
+		while (!File.Exists(YTDL))
+		{
+			HideLoading = true;
+			if (MessageBox.Show("Cannot find yt-dl executable. Current set path: " + (YTDL == "" ? Config.YTDLPath : YTDL) +
+				"\nClick OK to fix this.", "Error", MessageBoxButtons.OKCancel, MessageBoxIcon.Error,
+				MessageBoxDefaultButton.Button1) == DialogResult.Cancel)
+				throw new Exception("Cancelled operation.");
+			OFD.ShowDialog();
+			doSave = true; // if successful
+			new Thread(() => {
+				l.ShowDialog();
+				l.Refresh();
+				l.Update();
+			}).Start();
+			YTDL = OFD.FileName;
+		}
+		RunAll(new ThreadStart[] {
+			() => YTDLVersion = EXETools.subst(YTDL, "--version"),
+			() => {
+				Process p = EXETools.cmd(YTDL, "");
+				p.ErrorDataReceived -= EXETools.___;
+				p.Start();
+				var err = p.StandardError;
+				string line = "";
+				do
+				{
+					line = err.ReadLine();
+					if (line.StartsWith("Type y"))
+					{
+						YTDLName = line.Substring(5).Before(" ");
+						err.Close();
+						return;
+					}
+				} while (!err.EndOfStream);
+			},
+			() => {
+				Process test = EXETools.cmd(YTDL, "--help");
+				test.Start();
+				test.StandardOutput.ReadToEnd();
+				test.WaitForExit();
+				// this all feels redundant but i somehow imagine people finding ways to break these checks
+				if (test.ExitCode != 0)
+				{
+					MessageBox.Show("Help command returned unsuccessful.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
+					throw new Exception("Help command returned unsuccessful.");
+				}
+				if (doSave)
+				{
+					Config.YTDLPath = YTDL;
+					Config.Save();
+				}
+			},
+		});
+		HideLoading = true;
+		Application.Run(new diag(args));
+		return 0;
+	}
+}
