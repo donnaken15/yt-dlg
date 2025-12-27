@@ -43,7 +43,6 @@
 			this.fnfmt = new System.Windows.Forms.TextBox();
 			this.xaLbl = new System.Windows.Forms.Label();
 			this.xa = new System.Windows.Forms.TextBox();
-			this.thumbTest = new System.Windows.Forms.PictureBox();
 			this.dlAddit = new System.Windows.Forms.CheckedListBox();
 			this.fnfmtLbl = new System.Windows.Forms.Label();
 			this.metaBtn = new System.Windows.Forms.Button();
@@ -53,11 +52,14 @@
 			this.pages = new System.Windows.Forms.TabControl();
 			this.config = new System.Windows.Forms.TabPage();
 			this.logpage = new System.Windows.Forms.TabPage();
+			this.dlLog = new System.Windows.Forms.RichTextBox();
+			this.thumbTest = new System.Windows.Forms.PictureBox();
 			this.doGroup.SuspendLayout();
 			this.groupBox1.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.thumbTest)).BeginInit();
 			this.pages.SuspendLayout();
 			this.config.SuspendLayout();
+			this.logpage.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)(this.thumbTest)).BeginInit();
 			this.SuspendLayout();
 			// 
 			// doDL
@@ -124,13 +126,14 @@
 			this.cmdStr.Name = "cmdStr";
 			this.cmdStr.Size = new System.Drawing.Size(221, 20);
 			this.cmdStr.TabIndex = 4;
-			this.cmdStr.Text = "ffplay -i <VID> -i <AUD>";
+			this.cmdStr.Text = "ffplay -i \"<VID>\" -i \"<AUD>\"";
 			// 
 			// chooseApp
 			// 
 			this.chooseApp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.chooseApp.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.chooseApp.Enabled = false;
 			this.chooseApp.FlatStyle = System.Windows.Forms.FlatStyle.System;
 			this.chooseApp.FormattingEnabled = true;
 			this.chooseApp.Location = new System.Drawing.Point(140, 18);
@@ -219,7 +222,6 @@
 			this.xaHelp.Text = "?";
 			this.tt.SetToolTip(this.xaHelp, "Get list of arguments available for youtube-dl");
 			this.xaHelp.UseVisualStyleBackColor = true;
-			this.xaHelp.Click += new System.EventHandler(this.openHelp);
 			// 
 			// fnfmt
 			// 
@@ -253,19 +255,6 @@
 			this.xa.Size = new System.Drawing.Size(199, 20);
 			this.xa.TabIndex = 5;
 			// 
-			// thumbTest
-			// 
-			this.thumbTest.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.thumbTest.ImageLocation = "";
-			this.thumbTest.InitialImage = global::yt_dlg.Properties.Resources.loading;
-			this.thumbTest.Location = new System.Drawing.Point(160, 113);
-			this.thumbTest.Name = "thumbTest";
-			this.thumbTest.Size = new System.Drawing.Size(152, 121);
-			this.thumbTest.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-			this.thumbTest.TabIndex = 7;
-			this.thumbTest.TabStop = false;
-			// 
 			// dlAddit
 			// 
 			this.dlAddit.CheckOnClick = true;
@@ -274,7 +263,8 @@
             "Download info",
             "Download subtitles",
             "Download auto-subs",
-            "Download thumbnail"});
+            "Download thumbnail",
+            "Download comments"});
 			this.dlAddit.Location = new System.Drawing.Point(6, 144);
 			this.dlAddit.Name = "dlAddit";
 			this.dlAddit.Size = new System.Drawing.Size(147, 64);
@@ -374,6 +364,7 @@
 			// 
 			// logpage
 			// 
+			this.logpage.Controls.Add(this.dlLog);
 			this.logpage.Location = new System.Drawing.Point(4, 22);
 			this.logpage.Name = "logpage";
 			this.logpage.Padding = new System.Windows.Forms.Padding(3);
@@ -381,6 +372,32 @@
 			this.logpage.TabIndex = 1;
 			this.logpage.Text = "Log";
 			this.logpage.UseVisualStyleBackColor = true;
+			// 
+			// dlLog
+			// 
+			this.dlLog.BackColor = System.Drawing.SystemColors.Window;
+			this.dlLog.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.dlLog.Font = new System.Drawing.Font("MS Gothic", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.dlLog.Location = new System.Drawing.Point(3, 3);
+			this.dlLog.Name = "dlLog";
+			this.dlLog.ReadOnly = true;
+			this.dlLog.Size = new System.Drawing.Size(312, 296);
+			this.dlLog.TabIndex = 0;
+			this.dlLog.Text = "";
+			this.dlLog.WordWrap = false;
+			// 
+			// thumbTest
+			// 
+			this.thumbTest.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+			this.thumbTest.ImageLocation = "";
+			this.thumbTest.InitialImage = global::yt_dlg.Properties.Resources.loading;
+			this.thumbTest.Location = new System.Drawing.Point(160, 113);
+			this.thumbTest.Name = "thumbTest";
+			this.thumbTest.Size = new System.Drawing.Size(152, 121);
+			this.thumbTest.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+			this.thumbTest.TabIndex = 7;
+			this.thumbTest.TabStop = false;
 			// 
 			// DLConf
 			// 
@@ -394,10 +411,11 @@
 			this.doGroup.PerformLayout();
 			this.groupBox1.ResumeLayout(false);
 			this.groupBox1.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.thumbTest)).EndInit();
 			this.pages.ResumeLayout(false);
 			this.config.ResumeLayout(false);
 			this.config.PerformLayout();
+			this.logpage.ResumeLayout(false);
+			((System.ComponentModel.ISupportInitialize)(this.thumbTest)).EndInit();
 			this.ResumeLayout(false);
 
 	}
@@ -430,4 +448,5 @@
 	private System.Windows.Forms.TabControl pages;
 	private System.Windows.Forms.TabPage config;
 	private System.Windows.Forms.TabPage logpage;
+	private System.Windows.Forms.RichTextBox dlLog;
 }

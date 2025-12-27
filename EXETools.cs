@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
 public static class EXETools
@@ -59,5 +60,35 @@ public static class EXETools
 		p.Start();
 		p.BeginErrorReadLine();
 		return p.StandardOutput.ReadToEnd().Trim();
+	}
+	[DllImport("kernel32.dll", SetLastError = true)]
+	public static extern bool GenerateConsoleCtrlEvent(uint cE, uint pid);
+	[DllImport("kernel32.dll", SetLastError = true)]
+	static extern bool AttachConsole(uint dwProcessId);
+	[DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
+	static extern bool FreeConsole();
+	[DllImport("kernel32.dll")]
+	static extern bool SetConsoleCtrlHandler(ConsoleCtrlDelegate HandlerRoutine, bool Add);
+	delegate bool ConsoleCtrlDelegate(CtrlTypes CtrlType);
+	public enum CtrlTypes : uint
+	{
+		CTRL_C_EVENT = 0,
+		CTRL_BREAK_EVENT,
+		CTRL_CLOSE_EVENT,
+		CTRL_LOGOFF_EVENT = 5,
+		CTRL_SHUTDOWN_EVENT
+	} //somewhere from stackoverflow, somehow can't just rely on one function
+	public static void Terminate(this Process p)
+	{
+		p.Terminate(CtrlTypes.CTRL_C_EVENT);
+	}
+	public static void Terminate(this Process p, CtrlTypes code)
+	{
+		if (!AttachConsole((uint)p.Id))
+			return;
+		SetConsoleCtrlHandler(null, true);
+		GenerateConsoleCtrlEvent(0, (uint)p.Id);
+		FreeConsole();
+		SetConsoleCtrlHandler(null, false);
 	}
 }

@@ -34,8 +34,8 @@
 			// pbar
 			// 
 			this.pbar.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+			| System.Windows.Forms.AnchorStyles.Left) 
+			| System.Windows.Forms.AnchorStyles.Right)));
 			this.pbar.Location = new System.Drawing.Point(2, 2);
 			this.pbar.MarqueeAnimationSpeed = 16;
 			this.pbar.Name = "pbar";

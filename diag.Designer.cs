@@ -67,6 +67,7 @@
 			this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Show;
 			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
 			this.Text = "yt-dlg";
+			this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.exit);
 			this.Load += new System.EventHandler(this.loaded);
 			this.ResumeLayout(false);
 

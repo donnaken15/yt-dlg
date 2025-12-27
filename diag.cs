@@ -62,6 +62,9 @@ public partial class diag : Form
 					ytp.StandardInput.WriteLine(url);
 					ytp.StandardInput.Close();
 					var JSON = JSONNode.Parse(ytp.StandardOutput.ReadToEnd());
+					// todo if even feasible in this specific setup
+					// do all urls in one command and split
+					// the lines of json dumps across new tabs
 					var err = ytp.StandardError.ReadToEnd();
 					ytp.WaitForExit();
 					if (ytp.ExitCode != 0)
@@ -75,20 +78,26 @@ public partial class diag : Form
 					}
 					else
 					{
-						tb.Controls.Remove(loadText);
+						//tb.Controls.Remove(loadText); // ?????????
 						tb.Text = JSON["title"].Value.FirstPart(30);
 						tb.ToolTipText = JSON["title"].Value;
 						panel.loaddata(JSON);
+						panel.BringToFront(); // hate
+						((RichTextBox)panel.Controls.Find("dlLog", true)[0]).Text = err;
 					}
-					cl = false;
-					i++;
 				} catch (Exception ex) {
 					MessageBox.Show(ex.ToString(), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-					cl = false;
-					i++;
 				}
+				cl = false;
+				i++;
 			}).Start();
 			why.Enabled = i + 1 < urls.Length;
 		};
+	}
+
+	private void exit(object sender, FormClosedEventArgs e)
+	{
+		ytp.Terminate();
+		Environment.Exit(0); // stupid, downloader leaves program open until it is done
 	}
 }

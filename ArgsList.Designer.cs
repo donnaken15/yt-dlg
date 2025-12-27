@@ -42,8 +42,8 @@
 			this.text.Size = new System.Drawing.Size(602, 354);
 			this.text.TabIndex = 0;
 			this.text.Text = "Monospace text Monospace text Monospace text\r\n Monospace text Monospace text Mono" +
-    "space text\r\n  Monospace text Monospace text Monospace text\r\n   Monospace text Mo" +
-    "nospace text Monospace text\r\n\r\n";
+	"space text\r\n	 Monospace text Monospace text Monospace text\r\n	Monospace text Mo" +
+	"nospace text Monospace text\r\n\r\n";
 			this.text.WordWrap = false;
 			// 
 			// ArgsList

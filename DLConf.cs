@@ -6,10 +6,14 @@ public partial class DLConf : UserControl
 	public DLConf()
 	{
 		InitializeComponent();
+		xaHelp.Click += (object s, EventArgs e) => popout(new ArgsList(), (Button)s);
+		metaBtn.Click += (object s, EventArgs e) => popout(new JSONView(info, info["webpage_url"]), (Button)s);
 	}
 
+	JSONNode info = JSONNull.CreateOrGet();
 	public void loaddata(JSONNode meta)
 	{
+		info = meta;
 		if (meta.HasKey("title"))
 			vidTitle.Text = meta["title"].Value;
 		if (meta.HasKey("uploader_id"))
@@ -18,11 +22,8 @@ public partial class DLConf : UserControl
 			thumbTest.ImageLocation = meta["thumbnail"].Value.Replace("/maxresdefault.","/mqdefault.");
 	}
 
-	private void openHelp(object sender, EventArgs e)
+	static void popout(Form f, Button b)
 	{
-		xaHelp.Enabled = false;
-		ArgsList AL = (ArgsList)(xaHelp.Tag = (object)new ArgsList()); // unironic stupidity
-		AL.Show();
-		AL.FormClosed += (object s, FormClosedEventArgs _) => xaHelp.Enabled = true;
+		b.Enabled = false; f.Show(); f.FormClosed += (object s, FormClosedEventArgs _) => b.Enabled = true;
 	}
 }

@@ -56,6 +56,12 @@
       <DependentUpon>DLConf.cs</DependentUpon>
     </Compile>
     <Compile Include="EXETools.cs" />
+    <Compile Include="JSONView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="JSONView.Designer.cs">
+      <DependentUpon>JSONView.cs</DependentUpon>
+    </Compile>
     <Compile Include="LoadNotif.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -74,6 +80,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="DLConf.resx">
       <DependentUpon>DLConf.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="JSONView.resx">
+      <DependentUpon>JSONView.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="LoadNotif.resx">
       <DependentUpon>LoadNotif.cs</DependentUpon>
